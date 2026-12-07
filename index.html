@@ -345,7 +345,9 @@ async function encaminharLista(lista, botao, msgs){
   // Então no Android vão as fotos primeiro e cada vídeo depois, num botão "Enviar o vídeo".
   let grupos = [files];
   if (/Android/i.test(navigator.userAgent)) {
-    grupos = files.map(f => [f]);  // Android: um arquivo por vez (o WhatsApp recusa vários juntos)
+    // Android: todas as FOTOS juntas numa vez só; cada vídeo vai depois, no botão verde.
+    const fotos = files.filter(f => !f.type.startsWith("video/")), vids = files.filter(f => f.type.startsWith("video/"));
+    grupos = [...(fotos.length ? [fotos] : []), ...vids.map(v => [v])];
   }
   compartilharGrupos.tot = 0;
   return compartilharGrupos(grupos);
@@ -364,7 +366,7 @@ async function compartilharGrupos(grupos){
   if (resto.length) {
     const tot = compartilharGrupos.tot || (resto.length + 1), feito = tot - resto.length;
     compartilharGrupos.tot = tot;
-    bt.textContent = `Toque aqui para enviar a próxima (${feito + 1} de ${tot})`;
+    bt.textContent = resto.length > 1 ? `Toque aqui para enviar o vídeo (${feito} de ${tot - 1})` : "Toque aqui para enviar o vídeo";
     bt.onclick = () => compartilharGrupos(resto);
     bt.classList.add("on");
   }
