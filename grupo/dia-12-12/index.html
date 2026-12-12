@@ -309,7 +309,7 @@ https://gabelinhakids.com.br</pre>
 const arquivos=new Map();
 const pegar=src=>{if(!arquivos.has(src))arquivos.set(src,fetch(src).then(r=>r.blob()));return arquivos.get(src)};
 const copiarVelho=t=>{try{const a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.cssText="position:fixed;top:0;left:0;opacity:0";document.body.appendChild(a);a.focus();a.select();a.setSelectionRange(0,t.length);const ok=document.execCommand("copy");a.remove();return ok}catch(e){return false}};
-const copiar=async t=>{const ok=copiarVelho(t);try{await navigator.clipboard.writeText(t);return true}catch(e){return ok}};
+const copiar=async t=>{const ok=/Android/i.test(navigator.userAgent)?copiarVelho(t):false;try{await navigator.clipboard.writeText(t);return true}catch(e){return ok}};
 const android=/Android/i.test(navigator.userAgent);
 window.addEventListener("load",()=>document.querySelectorAll("button.wa[data-foto]").forEach(b=>pegar(b.dataset.foto).catch(()=>{})));
 document.addEventListener("pointerdown",e=>{const b=e.target.closest("button.wa[data-foto]");if(b)pegar(b.dataset.foto).catch(()=>{})});
